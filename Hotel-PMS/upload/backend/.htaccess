@@ -1,0 +1,20 @@
+Options -Indexes
+RewriteEngine On
+
+# Pass the Authorization header through (needed on many shared hosts)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Never serve config / storage / app source directly
+RewriteRule ^(config|storage|core|controllers|app)(/|$) - [F,L]
+
+# Real files (uploads, installer) are served as-is
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [QSA,L]
+
+<FilesMatch "\.(sqlite|sql|log|lock)$">
+  Require all denied
+</FilesMatch>
